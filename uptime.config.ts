@@ -49,9 +49,9 @@ const workerConfig: WorkerConfig = {
     id: 'random',
     name: '随机图',
     method: 'GET',
-    target: 'https://random.arcwolf.top/pic',
+    target: 'https://random.arcwolf.top/',
     checkProxy: 'worker://apac',
-    statusPageLink: 'https:/random.arcwolf.top/pic',
+    statusPageLink: 'https:/random.arcwolf.top/',
   },
    {
     id: 'exam',
@@ -63,7 +63,7 @@ const workerConfig: WorkerConfig = {
   },
    {
     id: 'wsl',
-    name: 'WSL 服务器',
+    name: '家用服务器',
     method: 'TCP_PING',
     target: 'wsl.arcwolf.top:80',
     checkProxy: 'worker://apac',
@@ -85,12 +85,20 @@ const workerConfig: WorkerConfig = {
     statusPageLink: 'https://bw.arcwolf.top',
   },
   {
-    id: 'seewopwd',
-    name: '希沃密码',
+    id: 'cppsekai',
+    name: 'CppSekai-Droid/Linux 项目官网',
     method: 'GET',
-    target: 'https://pwd.arcwolf.top',
+    target: 'https://www.arcwolf.top/cppsekai',
     checkProxy: 'worker://apac',
-    statusPageLink: 'https://pwd.arcwolf.top',
+    statusPageLink: 'https://www.arcwolf.top/cppsekai',
+  },
+  {
+    id: 'sticker',
+    name: 'PJSK 贴纸生成器',
+    method: 'GET',
+    target: 'https://pjsk-sticker.arcwolf.top',
+    checkProxy: 'worker://apac',
+    statusPageLink: 'https://pjsk-sticker.arcwolf.top',
   },
       // [OPTIONAL] headers to be
       // [OPTIONAL] body to be sent (require POST/PUT/PATCH method)
