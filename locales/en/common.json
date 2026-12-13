@@ -33,5 +33,9 @@
   "All": "All",
   "Select monitor": "Select monitor",
   "Backwards": "← Backwards",
-  "Forward": "Forward →"
+  "Forward": "Forward →",
+  "Monitors": "Monitors",
+  "Up": "Up",
+  "Down": "Down",
+  "Status": "Status"
 }

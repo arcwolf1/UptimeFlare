@@ -1,6 +1,5 @@
 import { MaintenanceConfig, MonitorTarget } from '@/types/config'
-import { Center, Container, Title, Collapse, Button, Box } from '@mantine/core'
-import { IconCircleCheck, IconAlertCircle, IconPlus, IconMinus } from '@tabler/icons-react'
+import { IconCircleCheck, IconAlertCircle } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import MaintenanceAlert from './MaintenanceAlert'
 import { pageConfig } from '@/uptime.config'
@@ -26,23 +25,26 @@ export default function OverallStatus({
   monitors: MonitorTarget[]
 }) {
   const { t } = useTranslation('common')
-  let group = pageConfig.group
-  let groupedMonitor = (group && Object.keys(group).length > 0) || false
 
   let statusString = ''
-  let icon = <IconAlertCircle style={{ width: 64, height: 64, color: '#b91c1c' }} />
+  let tone: 'none' | 'ok' | 'warn' | 'bad' = 'bad'
+  let icon = <IconAlertCircle style={{ width: '1em', height: '1em' }} />
   if (state.overallUp === 0 && state.overallDown === 0) {
     statusString = t('No data yet')
+    tone = 'none'
   } else if (state.overallUp === 0) {
     statusString = t('All systems not operational')
+    tone = 'bad'
   } else if (state.overallDown === 0) {
     statusString = t('All systems operational')
-    icon = <IconCircleCheck style={{ width: 64, height: 64, color: '#059669' }} />
+    tone = 'ok'
+    icon = <IconCircleCheck style={{ width: '1em', height: '1em' }} />
   } else {
     statusString = t('Some systems not operational', {
       down: state.overallDown,
       total: state.overallUp + state.overallDown,
     })
+    tone = 'warn'
   }
 
   const [openTime] = useState(Math.round(Date.now() / 1000))
@@ -85,53 +87,75 @@ export default function OverallStatus({
       ),
     }))
 
+  const total = state.overallUp + state.overallDown
+
   return (
-    <Container size="md" mt="xl">
-      <Center>{icon}</Center>
-      <Title mt="sm" style={{ textAlign: 'center' }} order={1}>
-        {statusString}
-      </Title>
-      <Title mt="sm" style={{ textAlign: 'center', color: '#70778c' }} order={5}>
-        {t('Last updated on', {
-          date: new Date(state.lastUpdate * 1000).toLocaleString(),
-          seconds: currentTime - state.lastUpdate,
-        })}
-      </Title>
+    <section className="sk-hero sk-shell">
+      <div className="sk-hero-scene" aria-hidden="true" />
 
-      {/* Upcoming Maintenance */}
-      {upcomingMaintenances.length > 0 && (
-        <>
-          <Title mt="4px" style={{ textAlign: 'center', color: '#70778c' }} order={5}>
-            {t('upcoming maintenance', { count: upcomingMaintenances.length })}{' '}
-            <span
-              style={{ textDecoration: 'underline', cursor: 'pointer' }}
-              onClick={() => setExpandUpcoming(!expandUpcoming)}
-            >
-              {expandUpcoming ? t('Hide') : t('Show')}
-            </span>
-          </Title>
+      <div className="sk-hero-top">
+        <ul className="sk-hud">
+          <li>
+            <b>{total}</b>
+            <span>{t('Monitors')}</span>
+          </li>
+          <li>
+            <b>{state.overallUp}</b>
+            <span>{t('Up')}</span>
+          </li>
+          <li>
+            <b>{state.overallDown}</b>
+            <span>{t('Down')}</span>
+          </li>
+        </ul>
+      </div>
 
-          <Collapse in={expandUpcoming}>
-            {upcomingMaintenances.map((maintenance, idx) => (
-              <MaintenanceAlert
-                key={`upcoming-${idx}`}
-                maintenance={maintenance}
-                style={{ maxWidth: groupedMonitor ? '897px' : '865px' }}
-                upcoming
-              />
-            ))}
-          </Collapse>
-        </>
+      <div className="sk-hero-body">
+        <p className="sk-eyebrow">{pageConfig.title}</p>
+        <h1 className="sk-hero-title" data-state={tone}>
+          <span
+            style={{
+              display: 'inline-flex',
+              verticalAlign: '-0.1em',
+              marginRight: '0.45rem',
+            }}
+          >
+            {icon}
+          </span>
+          {statusString}
+        </h1>
+        <p className="sk-hero-sub">
+          {t('Last updated on', {
+            date: new Date(state.lastUpdate * 1000).toLocaleString(),
+            seconds: currentTime - state.lastUpdate,
+          })}
+          {upcomingMaintenances.length > 0 && (
+            <>
+              {' · '}
+              {t('upcoming maintenance', { count: upcomingMaintenances.length })}{' '}
+              <span className="sk-hero-link" onClick={() => setExpandUpcoming(!expandUpcoming)}>
+                {expandUpcoming ? t('Hide') : t('Show')}
+              </span>
+            </>
+          )}
+        </p>
+      </div>
+
+      {upcomingMaintenances.length > 0 && expandUpcoming && (
+        <div className="sk-list" style={{ position: 'relative', zIndex: 2 }}>
+          {upcomingMaintenances.map((maintenance, idx) => (
+            <MaintenanceAlert key={`upcoming-${idx}`} maintenance={maintenance} upcoming />
+          ))}
+        </div>
       )}
 
-      {/* Active Maintenance */}
-      {activeMaintenances.map((maintenance, idx) => (
-        <MaintenanceAlert
-          key={`active-${idx}`}
-          maintenance={maintenance}
-          style={{ maxWidth: groupedMonitor ? '897px' : '865px' }}
-        />
-      ))}
-    </Container>
+      {activeMaintenances.length > 0 && (
+        <div className="sk-list sk-section" style={{ position: 'relative', zIndex: 2 }}>
+          {activeMaintenances.map((maintenance, idx) => (
+            <MaintenanceAlert key={`active-${idx}`} maintenance={maintenance} />
+          ))}
+        </div>
+      )}
+    </section>
   )
 }

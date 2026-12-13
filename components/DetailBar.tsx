@@ -1,7 +1,6 @@
 import { MonitorState, MonitorTarget } from '@/types/config'
 import { getColor } from '@/util/color'
-import { Box, Tooltip, Modal } from '@mantine/core'
-import { useResizeObserver } from '@mantine/hooks'
+import { Tooltip, Modal } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 const moment = require('moment')
@@ -15,7 +14,6 @@ export default function DetailBar({
   state: MonitorState
 }) {
   const { t } = useTranslation('common')
-  const [barRef, barRect] = useResizeObserver()
   const [modalOpened, setModalOpened] = useState(false)
   const [modalTitle, setModalTitle] = useState('')
   const [modelContent, setModelContent] = useState(<div />)
@@ -103,12 +101,7 @@ export default function DetailBar({
       >
         <div
           style={{
-            height: '20px',
-            width: '7px',
             background: getColor(dayPercent, false),
-            borderRadius: '2px',
-            marginLeft: '1px',
-            marginRight: '1px',
           }}
           onClick={() => {
             if (dayDownTime > 0) {
@@ -143,18 +136,7 @@ export default function DetailBar({
       >
         {modelContent}
       </Modal>
-      <Box
-        style={{
-          display: 'flex',
-          flexWrap: 'nowrap',
-          marginTop: '10px',
-          marginBottom: '5px',
-        }}
-        visibleFrom="540"
-        ref={barRef}
-      >
-        {uptimePercentBars.slice(Math.floor(Math.max(9 * 90 - barRect.width, 0) / 9), 90)}
-      </Box>
+      <div className="sk-bars">{uptimePercentBars}</div>
     </>
   )
 }

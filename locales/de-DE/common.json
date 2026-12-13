@@ -33,5 +33,9 @@
   "All": "Alle",
   "Select monitor": "Auswählen",
   "Backwards": "← Zurück",
-  "Forward": "Vorwärts →"
+  "Forward": "Vorwärts →",
+  "Monitors": "Überwachungen",
+  "Up": "Online",
+  "Down": "Offline",
+  "Status": "Status"
 }

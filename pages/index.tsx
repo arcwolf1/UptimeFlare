@@ -1,19 +1,16 @@
 import Head from 'next/head'
 
-import { Inter } from 'next/font/google'
 import { MonitorTarget } from '@/types/config'
 import { maintenances, pageConfig } from '@/uptime.config'
 import OverallStatus from '@/components/OverallStatus'
 import Header from '@/components/Header'
 import MonitorList from '@/components/MonitorList'
-import { Center, Text } from '@mantine/core'
 import MonitorDetail from '@/components/MonitorDetail'
 import Footer from '@/components/Footer'
 import { useTranslation } from 'react-i18next'
 import { CompactedMonitorStateWrapper, getFromStore } from '@/worker/src/store'
 
 export const runtime = 'experimental-edge'
-const inter = Inter({ subsets: ['latin'] })
 
 export default function Home({
   compactedStateStr,
@@ -32,12 +29,23 @@ export default function Home({
   if (monitorId) {
     const monitor = monitors.find((monitor) => monitor.id === monitorId)
     if (!monitor || !state) {
-      return <Text fw={700}>{t('Monitor not found', { id: monitorId })}</Text>
+      return (
+        <main className="sk-page">
+          <Header />
+          <div className="sk-shell" style={{ padding: '2rem 0' }}>
+            <div className="sk-note" data-tone="info">
+              <div className="sk-note-body">{t('Monitor not found', { id: monitorId })}</div>
+            </div>
+          </div>
+        </main>
+      )
     }
     return (
-      <div style={{ maxWidth: '810px' }}>
-        <MonitorDetail monitor={monitor} state={state} />
-      </div>
+      <main className="sk-page" style={{ paddingTop: '1.5rem' }}>
+        <div className="sk-shell">
+          <MonitorDetail monitor={monitor} state={state} />
+        </div>
+      </main>
     )
   }
 
@@ -48,18 +56,20 @@ export default function Home({
         <link rel="icon" href={pageConfig.favicon ?? '/favicon.png'} />
       </Head>
 
-      <main className={inter.className}>
+      <main className="sk-page">
         <Header />
 
         {state.lastUpdate === 0 ? (
-          <Center>
-            <Text fw={700}>{t('Monitor State not defined')}</Text>
-          </Center>
+          <div className="sk-shell" style={{ paddingTop: '2rem' }}>
+            <div className="sk-note" data-tone="info">
+              <div className="sk-note-body">{t('Monitor State not defined')}</div>
+            </div>
+          </div>
         ) : (
-          <div>
+          <>
             <OverallStatus state={state} monitors={monitors} maintenances={maintenances} />
             <MonitorList monitors={monitors} state={state} />
-          </div>
+          </>
         )}
 
         <Footer />

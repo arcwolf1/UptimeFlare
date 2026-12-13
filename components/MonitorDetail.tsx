@@ -1,11 +1,16 @@
-import { Text, Tooltip } from '@mantine/core'
+import { Tooltip } from '@mantine/core'
 import { MonitorState, MonitorTarget } from '@/types/config'
 import { IconAlertCircle, IconAlertTriangle, IconCircleCheck } from '@tabler/icons-react'
 import DetailChart from './DetailChart'
 import DetailBar from './DetailBar'
 import { getColor } from '@/util/color'
+import { unitColor } from '@/util/unit'
 import { maintenances } from '@/uptime.config'
 import { useTranslation } from 'react-i18next'
+
+type Tone = 'ok' | 'warn' | 'bad'
+
+const iconStyle: React.CSSProperties = { width: '1.1em', height: '1.1em', flex: 'none' }
 
 export default function MonitorDetail({
   monitor,
@@ -15,46 +20,42 @@ export default function MonitorDetail({
   state: MonitorState
 }) {
   const { t } = useTranslation('common')
+  const unit = unitColor(monitor.id)
 
-  if (!state.latency[monitor.id])
+  const nameElement = (
+    <span className="sk-monitor-name" style={{ color: 'inherit' }}>
+      <span className="sk-dot" aria-hidden="true" />
+      <span>{monitor.name}</span>
+    </span>
+  )
+
+  if (!state.latency[monitor.id]) {
     return (
-      <>
-        <Text mt="sm" fw={700}>
-          {monitor.name}
-        </Text>
-        <Text mt="sm" fw={700}>
-          {t('No data available')}
-        </Text>
-      </>
+      <article className="sk-monitor" style={{ '--sk-unit': unit } as React.CSSProperties}>
+        <div className="sk-monitor-head">
+          {nameElement}
+          <span className="sk-pill">{t('No data available')}</span>
+        </div>
+      </article>
     )
+  }
 
-  let statusIcon =
-    state.incident[monitor.id].slice(-1)[0].end === null ? (
-      <IconAlertCircle
-        style={{ width: '1.25em', height: '1.25em', color: '#b91c1c', marginRight: '3px' }}
-      />
-    ) : (
-      <IconCircleCheck
-        style={{ width: '1.25em', height: '1.25em', color: '#059669', marginRight: '3px' }}
-      />
-    )
+  const isDown = state.incident[monitor.id].slice(-1)[0].end === null
 
   // Hide real status icon if monitor is in maintenance
   const now = new Date()
   const hasMaintenance = maintenances
     .filter((m) => now >= new Date(m.start) && (!m.end || now <= new Date(m.end)))
     .find((maintenance) => maintenance.monitors?.includes(monitor.id))
-  if (hasMaintenance)
-    statusIcon = (
-      <IconAlertTriangle
-        style={{
-          width: '1.25em',
-          height: '1.25em',
-          color: '#fab005',
-          marginRight: '3px',
-        }}
-      />
-    )
+
+  const tone: Tone = hasMaintenance ? 'warn' : isDown ? 'bad' : 'ok'
+  const statusIcon = hasMaintenance ? (
+    <IconAlertTriangle style={{ ...iconStyle, color: 'var(--sk-warn-ink)' }} />
+  ) : isDown ? (
+    <IconAlertCircle style={{ ...iconStyle, color: 'var(--sk-bad-ink)' }} />
+  ) : (
+    <IconCircleCheck style={{ ...iconStyle, color: 'var(--sk-ok-ink)' }} />
+  )
 
   let totalTime = Date.now() / 1000 - state.incident[monitor.id][0].start[0]
   let downTime = 0
@@ -64,41 +65,37 @@ export default function MonitorDetail({
 
   const uptimePercent = (((totalTime - downTime) / totalTime) * 100).toPrecision(4)
 
-  // Conditionally render monitor name with or without hyperlink based on monitor.url presence
-  const monitorNameElement = (
-    <Text mt="sm" fw={700} style={{ display: 'inline-flex', alignItems: 'center' }}>
-      {monitor.statusPageLink ? (
-        <a
-          href={monitor.statusPageLink}
-          target="_blank"
-          style={{ display: 'inline-flex', alignItems: 'center', color: 'inherit' }}
-        >
-          {statusIcon} {monitor.name}
-        </a>
-      ) : (
-        <>
-          {statusIcon} {monitor.name}
-        </>
-      )}
-    </Text>
+  const linkedName = monitor.statusPageLink ? (
+    <a href={monitor.statusPageLink} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>
+      {nameElement}
+    </a>
+  ) : (
+    nameElement
   )
 
   return (
-    <>
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+    <article className="sk-monitor" style={{ '--sk-unit': unit } as React.CSSProperties}>
+      <div className="sk-monitor-head">
         {monitor.tooltip ? (
-          <Tooltip label={monitor.tooltip}>{monitorNameElement}</Tooltip>
+          <Tooltip label={monitor.tooltip} withArrow>
+            {linkedName}
+          </Tooltip>
         ) : (
-          monitorNameElement
+          linkedName
         )}
 
-        <Text mt="sm" fw={700} style={{ display: 'inline', color: getColor(uptimePercent, true) }}>
-          {t('Overall', { percent: uptimePercent })}
-        </Text>
+        <span
+          className="sk-pill"
+          data-tone={tone}
+          title={t('Overall', { percent: uptimePercent })}
+        >
+          {statusIcon}
+          {uptimePercent}%
+        </span>
       </div>
 
       <DetailBar monitor={monitor} state={state} />
       {!monitor.hideLatencyChart && <DetailChart monitor={monitor} state={state} />}
-    </>
+    </article>
   )
 }
