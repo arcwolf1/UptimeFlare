@@ -7,7 +7,13 @@
     "preview": "npx @cloudflare/next-on-pages && wrangler pages dev .vercel/output/static",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "dev:build": "CODEBUDDY_SAFE_DELETE_ENABLED=0 npx @cloudflare/next-on-pages",
+    "dev:db": "wrangler d1 execute uptimeflare_d1 --local --persist-to .wrangler/state --file=init.sql",
+    "dev:pages": "wrangler pages dev .vercel/output/static --persist-to .wrangler/state --port 8788 --ip 127.0.0.1",
+    "dev:worker": "cd worker && wrangler dev --test-scheduled --persist-to ../.wrangler/state --port 8790 --ip 127.0.0.1",
+    "dev:cron": "curl -s http://127.0.0.1:8790/__scheduled",
+    "dev:state": "wrangler d1 execute uptimeflare_d1 --local --persist-to .wrangler/state --command \"SELECT key, length(value) AS len FROM uptimeflare\""
   },
   "dependencies": {
     "@cloudflare/workers-types": "^4.20250410.0",
