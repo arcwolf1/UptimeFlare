@@ -63,7 +63,7 @@ const workerConfig: WorkerConfig = {
   },
    {
     id: 'wsl',
-    name: '家用服务器',
+    name: 'Nightcord Storage IPv6 公网访问',
     method: 'TCP_PING',
     target: 'wsl.arcwolf.top:80',
     checkProxy: 'worker://apac',
@@ -99,6 +99,22 @@ const workerConfig: WorkerConfig = {
     target: 'https://pjsk-sticker.arcwolf.top',
     checkProxy: 'worker://apac',
     statusPageLink: 'https://pjsk-sticker.arcwolf.top',
+  },
+  {
+    id: 'nas-fn',
+    name: 'Nightcord Storage （FN Connect）',
+    method: 'GET',
+    target: 'https://niigo-str.fnos.net',
+    checkProxy: 'worker://apac',
+    statusPageLink: 'https://niigo-str.fnos.net',
+  },
+  {
+    id: 'nas-esa',
+    name: 'Nightcord Storage (阿里云ESA)',
+    method: 'GET',
+    target: 'https://nas.arcwolf.top',
+    checkProxy: 'worker://apac',
+    statusPageLink: 'https://nas.arcwolf.top',
   },
       // [OPTIONAL] headers to be
       // [OPTIONAL] body to be sent (require POST/PUT/PATCH method)
