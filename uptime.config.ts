@@ -116,6 +116,14 @@ const workerConfig: WorkerConfig = {
     checkProxy: 'worker://apac',
     statusPageLink: 'https://nas.arcwolf.top',
   },
+    {
+    id: 'kuma',
+    name: 'Arcwolf 第二监控',
+    method: 'GET',
+    target: 'https://kuma.arcwolf.top',
+    checkProxy: 'worker://apac',
+    statusPageLink: 'https://kuma.arcwolf.top',
+  },
       // [OPTIONAL] headers to be
       // [OPTIONAL] body to be sent (require POST/PUT/PATCH method)
       // body: 'Hello, world!',
